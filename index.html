@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Laptop Fan Noise Test</title>
+</head>
+<body>
+  <h1>Laptop Fan Noise Test</h1>
+  <p>Click the button to start stressing your CPU. This should make your laptop fans spin louder.</p>
+  <button onclick="startStress()">Start Stress Test</button>
+  <button onclick="stopStress()">Stop Stress Test</button>
+
+  <script>
+    let workers = [];
+    function startStress() {
+      stopStress(); // clear any old workers
+      for (let i = 0; i < navigator.hardwareConcurrency; i++) {
+        let worker = new Worker(URL.createObjectURL(new Blob([`
+          function burn() {
+            let x = 0;
+            while(true) {
+              x = Math.sqrt(Math.random() * x * x + Math.random());
+            }
+          }
+          burn();
+        `], { type: "text/javascript" })));
+        workers.push(worker);
+      }
+      alert("Stress test started! Listen to your fans. Use Stop to end.");
+    }
+
+    function stopStress() {
+      workers.forEach(w => w.terminate());
+      workers = [];
+    }
+  </script>
+</body>
+</html>
